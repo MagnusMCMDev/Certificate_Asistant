@@ -27,14 +27,23 @@ export function render(main, params) {
   return setup(main, code);
 }
 
+const DEFAULT_QUESTIONS = 40;
+const DEFAULT_MINUTES = 45;
+
 function setup(main, code) {
   stopTimer();
-  const nInput = el("input", { type: "number", value: "40", min: "1", max: "100" });
-  const minInput = el("input", { type: "number", value: "45", min: "1", max: "600" });
+  const c = cert(code) || {};
+  const defN = c.exam_questions || DEFAULT_QUESTIONS;
+  const defMin = c.exam_minutes || DEFAULT_MINUTES;
+  const nInput = el("input", { type: "number", value: String(defN), min: "1", max: "100" });
+  const minInput = el("input", { type: "number", value: String(defMin), min: "1", max: "600" });
   const startBtn = el("button", { class: "btn-primary", text: "Empezar simulacro" });
+  const paramsNote = c.exam_questions || c.exam_minutes
+    ? "Valores del examen real de " + code + (c.exam_params_note ? ": " + c.exam_params_note : ".")
+    : "Valores genéricos: no hay datos del examen real de " + code + ".";
   startBtn.addEventListener("click", () => {
-    const n = Math.max(1, Math.min(100, parseInt(nInput.value, 10) || 40));
-    const mins = Math.max(1, Math.min(600, parseInt(minInput.value, 10) || 45));
+    const n = Math.max(1, Math.min(100, parseInt(nInput.value, 10) || defN));
+    const mins = Math.max(1, Math.min(600, parseInt(minInput.value, 10) || defMin));
     const ids = selectQuestions(code, { n });
     if (!ids.length) { main.querySelector(".setup-error").textContent = "No hay preguntas."; return; }
     S = { code, ids, idx: 0, answers: {}, flagged: {}, started: Date.now(), duration: mins * 60000, phase: "answer" };
@@ -46,6 +55,7 @@ function setup(main, code) {
     el("h1", { class: "page-h1", text: "Simulacro de examen — " + code }),
     el("p", { class: "muted", text: "Cronometrado y sin feedback hasta el final. No cierres la pestaña durante el simulacro." }),
     el("div", { class: "setup-form" }, [labeled("Preguntas", nInput), labeled("Minutos", minInput), startBtn]),
+    el("p", { class: "muted exam-params-note", text: paramsNote }),
     el("p", { class: "setup-error" })
   );
 }
