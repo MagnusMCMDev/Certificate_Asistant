@@ -4,12 +4,12 @@
     "algo": "PBKDF2",
     "hash": "SHA-256",
     "iterations": 600000,
-    "salt_b64": "elZnpL0Dx8DRTTQYXFx5sg=="
+    "salt_b64": "XH3gfwOZvhgFfhhKSxF9Nw=="
   },
   "cipher": {
     "algo": "AES-GCM",
     "key_bits": 256,
-    "iv_b64": "wLxUTdrV+z6aUDv+",
+    "iv_b64": "eUxiLOUIU3L8rIOj",
     "tag_bits": 128
   },
   "codec": "gzip"
